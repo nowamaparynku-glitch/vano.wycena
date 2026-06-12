@@ -981,7 +981,14 @@
     var payload = {};
     for (var key in formData) {
       if (formData.hasOwnProperty(key)) {
-        payload[key] = String(formData[key] === null || formData[key] === undefined ? '' : formData[key]);
+        var val = formData[key];
+        if (Array.isArray(val)) {
+          payload[key] = val.join(', ');
+        } else if (val === null || val === undefined) {
+          payload[key] = '';
+        } else {
+          payload[key] = String(val).replace(/[\x00-\x1F\x7F]/g, '');
+        }
       }
     }
     fetch('https://formspree.io/f/xrevarke', {
